@@ -46,7 +46,7 @@ OBJ=qzhandlers.o onetable.o \
 	parse_key_eq_val.o status.o opentable.o parse_pg_array.o qzfs.o \
 	pgtools.o qzrandom.o crypto_etag.o tagger.o \
 	hex_to_uchar.o qzconfig.o gettime.o form_tag.o prompt_rule.o \
-	grid.o form_set.o docs.o callback.o json-builder.o
+	grid.o form_set.o docs.o callback.o json-builder.o json-parser.o
 
 FILES=Makefile qz.h qzforms.conf Version qzforms_install.sh \
 	templates/base.xml templates/login.xml templates/tinymce.xml \
@@ -58,11 +58,12 @@ FILES=Makefile qz.h qzforms.conf Version qzforms_install.sh \
 	parse_key_eq_val.c status.c opentable.c parse_pg_array.c qzfs.c \
 	pgtools.c qzrandom.c crypto_etag.c tagger.h tagger.c \
 	hex_to_uchar.h hex_to_uchar.c qzconfig.c qzconfig.h gettime.c \
-	form_tag.c prompt_rule.c grid.c form_set.c docs.c qzflogview \
-    json-parser/json.c json-parser/json.h \
-    json-parser/LICENSE json-parser/AUTHORS \
-    json-builder/json-builder.c json-builder/json-builder.h \
-    json-builder/json.h json-builder/LICENSE json-builder/AUTHORS \
+	form_tag.c prompt_rule.c grid.c form_set.c docs.c qzflogview
+
+JSON=json-parser/AUTHORS json-parser/LICENSE json-parser/README.md \
+	json-parser/json.h json-parser/json.c \
+	json-builder/AUTHORS json-builder/LICENSE json-builder/README.md \
+	json-builder/json-builder.c json-builder/json-builder.h
 
 SQL=0_init.sql 1_handler.sql 2_objects.sql 3_table_action.sql \
 	4_prompt_rule.sql 5_jscss.sql 6_jscss_data.sql 7_menu.sql \
@@ -88,7 +89,7 @@ JS=js/add_array_input.js js/add_button.js js/add_input_hidden.js \
 	js/httpRequest.js js/refresh_result.js js/set_common_attributes.js \
 	js/set_action_options.js js/dollarquote js/tinymce.init.js \
 	js/get_callbacks.js js/setup_callback.js js/callback_options.js \
-    js/add_input_date.js
+	js/add_input_date.js
 
 DOCS=COPYRIGHT.txt opentable.txt design_principles.html login_process.html
 
@@ -293,7 +294,7 @@ test_prompt_rule: prompt_rule.c qz.h
 
 gettime.o:gettime.c
 	$(CC) $(CFLAGS)  -Wall -c gettime.c 
-    
+
 form_tag.o: form_tag.c
 	$(CC) $(CFLAGS)  -Wall -c form_tag.c 
 
@@ -314,6 +315,10 @@ callback.o: callback.c json-builder.o
 
 json-builder.o: json-builder/json-builder.c
 	$(CC) $(CFLAGS) -Wall -c json-builder/json-builder.c
+
+json-parser.o: json-parser/json.c
+	$(CC) $(CFLAGS) -Wall -c json-parser/json.c
+
 
 id_index_test: input.c
 	$(CC) $(CFLAGS) $(LFLAGS) -lcrypto -DID_INDEX_TEST input.c \
@@ -377,7 +382,7 @@ qz_db_install_SV$(SCHEMA_VERSION).sql : $(SQL) qzforms.js.sql
 
 tar:
 	tar -cz -s '|^|qzforms-$(VERSION)/|' -f qzforms-$(VERSION).tgz \
-    $(FILES) $(SQL) $(SQLUTIL) $(DOCS) $(JS) $(EXAMPLES) $(TESTS)
+	$(FILES) $(JSON) $(SQL) $(SQLUTIL) $(DOCS) $(JS) $(EXAMPLES) $(TESTS)
 
 clean:
 	rm -f $(OBJ) qzmain.o qzforms.fcgi qzforms.core test_parse_pg_array \
