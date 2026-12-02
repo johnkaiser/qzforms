@@ -46,7 +46,8 @@ OBJ=qzhandlers.o onetable.o \
 	parse_key_eq_val.o status.o opentable.o parse_pg_array.o qzfs.o \
 	pgtools.o qzrandom.o crypto_etag.o tagger.o \
 	hex_to_uchar.o qzconfig.o gettime.o form_tag.o prompt_rule.o \
-	grid.o form_set.o docs.o callback.o json-builder.o json-parser.o
+	grid.o form_set.o docs.o callback.o json-builder.o json.o \
+	pg_result_to_json.o
 
 FILES=Makefile qz.h qzforms.conf Version qzforms_install.sh \
 	templates/base.xml templates/login.xml templates/tinymce.xml \
@@ -54,7 +55,7 @@ FILES=Makefile qz.h qzforms.conf Version qzforms_install.sh \
 	http_codes.h qzrandom.h crypto_etag.h \
 	qzmain.c qzhandlers.c onetable.c callback.c \
 	str_to_array.c session.c login.c cookie.c \
-	input.c output.c menu.c utility.c simpleform.c \
+	input.c output.c menu.c utility.c simpleform.c pg_result_to_json.c \
 	parse_key_eq_val.c status.c opentable.c parse_pg_array.c qzfs.c \
 	pgtools.c qzrandom.c crypto_etag.c tagger.h tagger.c \
 	hex_to_uchar.h hex_to_uchar.c qzconfig.c qzconfig.h gettime.c \
@@ -316,9 +317,17 @@ callback.o: callback.c json-builder.o
 json-builder.o: json-builder/json-builder.c
 	$(CC) $(CFLAGS) -Wall -c json-builder/json-builder.c
 
-json-parser.o: json-parser/json.c
+json.o: json-parser/json.c
 	$(CC) $(CFLAGS) -Wall -c json-parser/json.c
 
+pg_result_to_json.o: pg_result_to_json.c
+	$(CC) $(CFLAGS) -Wall -c pg_result_to_json.c
+
+test_pg_result_to_json: pg_result_to_json.c
+	$(CC) $(CFLAGS) -Wall -D TEST_PG_RESULT_TO_JSON pg_result_to_json.c \
+	gettime.c json-builder/json-builder.c parse_pg_array.c \
+	-I$(PGINCLUDEDIR) -L$(PGLIBDIR) -lpq \
+	-o test_pg_result_to_json
 
 id_index_test: input.c
 	$(CC) $(CFLAGS) $(LFLAGS) -lcrypto -DID_INDEX_TEST input.c \
@@ -385,8 +394,10 @@ tar:
 	$(FILES) $(JSON) $(SQL) $(SQLUTIL) $(DOCS) $(JS) $(EXAMPLES) $(TESTS)
 
 clean:
-	rm -f $(OBJ) qzmain.o qzforms.fcgi qzforms.core test_parse_pg_array \
-	testopentable test_qzrandom crypto_etag_test test_prompt_rule \
-	hex_to_uchar_test qzforms.js.sql tagger_test tagger_client tagger_server \
-	qz_db_install_SV$(SCHEMA_VERSION).sql \
-	qzforms_examples.sql
+	rm -f $(OBJ) qzmain.o qzforms.fcgi qzforms.core qzforms.js.sql \
+	qz_db_install_SV$(SCHEMA_VERSION).sql  qzforms_examples.sql \
+	tagger_test tagger_client tagger_server \
+	test_str_to_array test_parse_key_eq_val test_parse_pg_array \
+	test_qzrandom test_prompt_rule test_pg_result_to_json \
+	testopentable crypto_etag_test hex_to_uchar_test
+
